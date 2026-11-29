@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Http\Json;
 use App\Models\Usuario;
+use App\Http\Token;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -39,13 +40,7 @@ final class AuthController
             return Json::responder($response, ['mensaje' => 'Usuario o contraseña incorrectos.'], 401);
         }
 
-        $bytes = random_bytes(32);
-        $hexadecimal = '0123456789abcdef';
-        $token = '';
-        for ($i = 0; $i < 32; $i++) {
-            $byte = ord($bytes[$i]);
-            $token .= $hexadecimal[$byte >> 4] . $hexadecimal[$byte & 15];
-        }
+        $token = Token::crear((string) $usuario->id);
         // Solo se guarda la huella del token; el token original se entrega al navegador.
         $usuario->token = hash('sha256', $token);
         $usuario->sesion_activa = true;

@@ -1,0 +1,94 @@
+body {
+    background: #1c1917;
+    padding: clamp(16px, 4vw, 52px);
+}
+
+.contenedor {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    width: min(1080px, 100%);
+    min-height: 560px;
+    border-radius: 28px;
+    overflow: hidden;
+    background: #fff9ee;
+    box-shadow: 0 26px 90px #0005;
+}
+
+.presentacion {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(30px, 5vw, 72px);
+    background: #99271f;
+    color: #fff9ee;
+}
+
+.presentacion .marca {
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    margin: 0;
+}
+
+.presentacion h1 {
+    font-size: clamp(52px, 8vw, 108px);
+    letter-spacing: -0.075em;
+    line-height: 0.92;
+    margin: 48px 0 0;
+}
+
+.presentacion h1 span {
+    display: block;
+    color: #ffd367;
+}
+
+.contenedor .tarjeta {
+    align-self: center;
+    padding: clamp(24px, 5vw, 64px);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: #261d19;
+}
+
+.contenedor h2 {
+    margin: 0;
+    font-size: clamp(28px, 4vw, 42px);
+    letter-spacing: -0.045em;
+}
+
+.contenedor input {
+    border-color: #bdb0a3;
+    background: #fffdf8;
+    color: #261d19;
+}
+
+.contenedor input[aria-invalid="true"] { border-color: #99271f; }
+.contenedor input:focus { outline: 3px solid #e8b8a9; }
+.contenedor button { background: #99271f; }
+.contenedor button:hover { background: #7e201a; }
+.contenedor button:focus-visible { outline-color: #99271f; }
+
+.contenedor .boton-contrasena {
+    display: block;
+    width: auto;
+    margin: -10px 0 18px;
+    padding: 6px 0;
+    background: transparent;
+    color: #85261c;
+    font-size: 14px;
+}
+
+.boton-contrasena:hover { text-decoration: underline; }
+.contenedor .mensaje:empty { display: none; }
+.contenedor .mensaje { min-height: 0; }
+
+@media (max-width: 700px) {
+    .contenedor {
+        grid-template-columns: 1fr;
+        min-height: 0;
+    }
+
+    .presentacion h1 { margin-top: 26px; }
+}

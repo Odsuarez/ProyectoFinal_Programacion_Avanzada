@@ -3,93 +3,135 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Restaurante | Inicio</title>
-    <link rel="stylesheet" href="/css/estilos.css">
+    <title>Kingburguer | Inicio</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/panel.css">
+    <script src="/js/panel-comun.js" defer></script>
+    <script src="/js/mesas.js" defer></script>
+    <script src="/js/reservas.js" defer></script>
     <script src="/js/inicio.js" defer></script>
 </head>
-<body>
-    <main class="tarjeta panel panel-inicio">
-        <p class="marca">RESTAURANTE XYZ</p>
-        <h1>Bienvenido</h1>
+<body class="pagina-panel">
+    <main class="panel-inicio">
         <p id="estado-sesion" class="descripcion" role="status">Comprobando tu sesión...</p>
-        <section id="datos-sesion" hidden>
+        <div id="datos-sesion" hidden>
             <header class="cabecera-inicio">
-                <div>
-                    <h2 id="nombre-usuario"></h2>
-                    <p id="rol-usuario" class="descripcion"></p>
-                </div>
+                <button class="marca" type="button" data-vista="salon">Kingburguer</button>
+                <span>Bienvenido</span>
+                <strong id="nombre-usuario"></strong>
+                <span id="rol-usuario"></span>
                 <button id="cerrar-sesion" class="boton-secundario" type="button">Cerrar sesión</button>
             </header>
-            <section class="seccion-mesas" aria-labelledby="titulo-mesas">
-                <div class="cabecera-mesas">
-                    <div>
-                        <p class="etiqueta">SALÓN DEL RESTAURANTE</p>
-                        <h2 id="titulo-mesas">Mesas</h2>
-                    </div>
-                    <button id="actualizar-mesas" class="boton-secundario" type="button">Actualizar mesas</button>
+            <div class="cuerpo-panel">
+                <nav class="menu-panel" aria-label="Administración">
+                    <details>
+                        <summary>Mesas</summary>
+                        <button type="button" data-vista="crear-mesa">Crear mesa</button>
+                        <button type="button" data-vista="editar-mesa">Editar mesa</button>
+                        <button type="button" data-vista="mesas">Consultar mesas</button>
+                        <button type="button" data-vista="estado-mesa">Cambiar estado de mesa</button>
+                    </details>
+                    <details>
+                        <summary>Reservas</summary>
+                        <button type="button" data-vista="crear-reserva">Crear reserva</button>
+                        <button type="button" data-vista="editar-reserva">Editar reserva</button>
+                        <button type="button" data-vista="reservas">Consultar reservas</button>
+                        <button type="button" data-vista="cancelar-reserva">Cancelar reserva</button>
+                    </details>
+                </nav>
+                <div class="contenido-panel">
+                    <section id="vista-salon" aria-labelledby="titulo-salon">
+                        <h1 id="titulo-salon">Disponibilidad del restaurante</h1>
+                        <p id="estado-salon" role="status"></p>
+                        <div id="plano-mesas" class="plano-mesas"></div>
+                    </section>
+                    <section id="vista-mesas" aria-labelledby="titulo-mesas" hidden>
+                        <div class="cabecera-mesas">
+                            <div>
+                                <h2 id="titulo-mesas">Mesas</h2>
+                            </div>
+                            <button id="actualizar-mesas" class="boton-secundario" type="button">Actualizar mesas</button>
+                        </div>
+                        <div class="filtros-mesas">
+                            <div>
+                                <label for="filtro-estado">Estado actual</label>
+                                <select id="filtro-estado" disabled>
+                                    <option value="">Todas las mesas</option>
+                                    <option value="disponible">Vacías</option>
+                                    <option value="reservada">Reservadas</option>
+                                    <option value="ocupada">Ocupadas</option>
+                                    <option value="fuera_servicio">Fuera de servicio</option>
+                                </select>
+                            </div>
+                            <div id="filtro-personas">
+                                <label for="filtro-capacidad">Mesa para cuántas personas</label>
+                                <input id="filtro-capacidad" type="number" min="1" step="1" placeholder="Ej. 4" disabled>
+                            </div>
+                        </div>
+                        <form id="form-mesa" hidden>
+                            <h3 id="titulo-form-mesa">Nueva mesa</h3>
+                            <label id="campo-numero">Nombre o número<input name="numero" required maxlength="20"></label>
+                            <label id="campo-capacidad">Capacidad<input name="capacidad" type="number" min="1" required></label>
+                            <label>Estado<select name="estado"><option value="disponible">Disponible</option><option value="reservada">Reservada</option>
+                                    <option value="ocupada">Ocupada</option><option value="fuera_servicio">Fuera de servicio</option></select></label>
+                            <div class="acciones">
+                                <button type="submit">Guardar mesa</button>
+                                <button id="salir-mesa" class="boton-secundario" type="button" hidden>Cancelar edición</button>
+                            </div>
+                        </form>
+                        <p id="mensaje-mesas" class="descripcion" role="status" aria-live="polite"></p>
+                        <div id="lista-mesas" class="lista-mesas"></div>
+                    </section>
+                    <section id="vista-reservas" aria-labelledby="titulo-reservas" hidden>
+                        <h2 id="titulo-reservas">Reservas</h2>
+                        <form id="form-reserva" hidden>
+                            <h3 id="titulo-form-reserva">Nueva reserva</h3>
+                            <label id="campo-cliente-reserva">Cliente<input name="nombre_cliente" required maxlength="150"></label>
+                            <label id="campo-telefono-reserva">Teléfono<input name="telefono_cliente" type="tel" required maxlength="30"></label>
+                            <label>Fecha<input name="fecha" type="date" required></label>
+                            <label>Hora<input name="hora" type="time" step="1" required></label>
+                            <label>Personas<input name="cantidad_personas" type="number" min="1" required></label>
+                            <div class="acciones">
+                                <button id="buscar-mesas" class="boton-secundario" type="button">Consultar mesas disponibles</button>
+                            </div>
+                            <p id="mensaje-disponibilidad" class="descripcion" role="status"></p>
+                            <label>Mesa<select name="mesa_id" required></select></label>
+                            <label>Observaciones<textarea name="observaciones" rows="2" maxlength="65535"></textarea></label>
+                            <div class="acciones">
+                                <button type="submit">Guardar reserva</button>
+                                <button id="salir-reserva" class="boton-secundario" type="button" hidden>Cancelar edición</button>
+                            </div>
+                        </form>
+                        <p id="mensaje-reservas" class="descripcion" role="status"></p>
+                        <form id="filtros-reservas">
+                            <h3>Buscar reservas</h3>
+                            <label>Nombre del cliente<input name="cliente" type="search" maxlength="150"></label>
+                            <label id="filtro-fecha-reserva">Fecha<input name="fecha" type="date"></label>
+                            <label id="filtro-estado-reserva">Estado<select name="estado">
+                                <option value="">Todos</option>
+                                <option value="pendiente">Pendiente</option>
+                                <option value="confirmada">Confirmada</option>
+                                <option value="cancelada">Cancelada</option>
+                                <option value="finalizada">Finalizada</option>
+                            </select></label>
+                            <button type="submit">Buscar reservas</button>
+                        </form>
+                        <p id="estado-reservas" class="descripcion" role="status"></p>
+                        <div id="lista-reservas" class="lista-mesas"></div>
+                        <dialog id="confirmar-cancelacion" aria-labelledby="titulo-cancelacion" aria-describedby="detalle-cancelacion">
+                            <form method="dialog">
+                                <h3 id="titulo-cancelacion">¿Seguro que deseas cancelar la reserva?</h3>
+                                <p id="detalle-cancelacion"></p>
+                                <div class="acciones">
+                                    <button type="submit" value="conservar" class="boton-secundario" autofocus>Conservar reserva</button>
+                                    <button type="submit" value="cancelar">Sí, cancelar reserva</button>
+                                </div>
+                            </form>
+                        </dialog>
+                    </section>
                 </div>
-                <div class="filtros-mesas">
-                    <label for="filtro-estado">Filtrar por estado</label>
-                    <select id="filtro-estado" disabled>
-                        <option value="">Todas las mesas</option>
-                        <option value="disponible">Disponibles</option>
-                        <option value="reservada">Reservadas</option>
-                        <option value="ocupada">Ocupadas</option>
-                        <option value="fuera_servicio">Fuera de servicio</option>
-                    </select>
-                </div>
-                <form id="form-mesa">
-                    <h3 id="titulo-form-mesa">Nueva mesa</h3>
-                    <label>Nombre o número<input name="numero" required maxlength="20"></label>
-                    <label>Capacidad<input name="capacidad" type="number" min="1" required></label>
-                    <label>Estado<select name="estado"><option value="disponible">Disponible</option><option value="reservada">Reservada</option>
-                            <option value="ocupada">Ocupada</option><option value="fuera_servicio">Fuera de servicio</option></select></label>
-                    <div class="acciones">
-                        <button type="submit">Guardar mesa</button>
-                        <button id="salir-mesa" class="boton-secundario" type="button" hidden>Cancelar edición</button>
-                    </div>
-                </form>
-                <p id="mensaje-mesas" class="descripcion" role="status" aria-live="polite"></p>
-                <div id="lista-mesas" class="lista-mesas"></div>
-            </section>
-            <section class="seccion-mesas" aria-labelledby="titulo-reservas">
-                <h2 id="titulo-reservas">Reservas</h2>
-                <form id="form-reserva">
-                    <h3 id="titulo-form-reserva">Nueva reserva</h3>
-                    <label>Cliente<input name="nombre_cliente" required maxlength="150"></label>
-                    <label>Teléfono<input name="telefono_cliente" type="tel" required maxlength="30"></label>
-                    <label>Fecha<input name="fecha" type="date" required></label>
-                    <label>Hora<input name="hora" type="time" step="1" required></label>
-                    <label>Personas<input name="cantidad_personas" type="number" min="1" required></label>
-                    <div class="acciones">
-                        <button id="buscar-mesas" class="boton-secundario" type="button">Consultar mesas disponibles</button>
-                    </div>
-                    <p id="mensaje-disponibilidad" class="descripcion" role="status"></p>
-                    <label>Mesa<select name="mesa_id" required></select></label>
-                    <label>Observaciones<textarea name="observaciones" rows="2" maxlength="65535"></textarea></label>
-                    <div class="acciones">
-                        <button type="submit">Guardar reserva</button>
-                        <button id="salir-reserva" class="boton-secundario" type="button" hidden>Cancelar edición</button>
-                    </div>
-                </form>
-                <p id="mensaje-reservas" class="descripcion" role="status"></p>
-                <form id="filtros-reservas">
-                    <h3>Buscar reservas</h3>
-                    <label>Fecha<input name="fecha" type="date"></label>
-                    <label>Cliente<input name="cliente" maxlength="150"></label>
-                    <label>Estado<select name="estado">
-                        <option value="">Todos</option>
-                        <option value="pendiente">Pendiente</option>
-                        <option value="confirmada">Confirmada</option>
-                        <option value="cancelada">Cancelada</option>
-                        <option value="finalizada">Finalizada</option>
-                    </select></label>
-                    <button type="submit">Buscar reservas</button>
-                </form>
-                <p id="estado-reservas" class="descripcion" role="status"></p>
-                <div id="lista-reservas" class="lista-mesas"></div>
-            </section>
-        </section>
+            </div>
+        </div>
         <p id="mensaje" class="mensaje" role="status" aria-live="polite"></p>
         <a id="volver-login" href="/" hidden>Volver al login</a>
     </main>

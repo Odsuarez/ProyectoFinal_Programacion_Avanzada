@@ -11,8 +11,8 @@
 # Este archivo describe el contrato de la API; NO ejecuta todo automáticamente.
 #
 # Configuracion:
-# - database.php: datos directos de conexion a ms-reservas y ms-auth.
-# - La segunda conexion de database.php consulta ms-auth en modo lectura.
+# - database.php solo conecta a ms-reservas.
+# - Los archivos app/Config/auth.local.php deben tener la misma clave.
 # - composer start inicia este servicio en el puerto 8001.
 #
 # Respuestas:
@@ -142,7 +142,7 @@ Content-Type: application/json
 POST {{baseUrl}}/reservas/{{reservaId}}/cancelar
 Authorization: Bearer {{token}}
 
-### Cerrar sesion en ms-auth. El token dejara de servir tambien en ms-reservas.
+### Cerrar sesion en ms-auth. En ms-reservas el token se rechaza al vencer.
 POST {{authUrl}}/logout
 Authorization: Bearer {{token}}
 

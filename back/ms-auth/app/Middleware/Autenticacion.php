@@ -3,6 +3,7 @@
 namespace App\Middleware;
 
 use App\Http\Json;
+use App\Http\Token;
 use App\Models\Usuario;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -13,7 +14,7 @@ final class Autenticacion
 {
     public function __invoke(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $token = $this->leerToken($request->getHeaderLine('Authorization'));
+        $token = Token::leer($request->getHeaderLine('Authorization'));
         if ($token === null) {
             return Json::responder(new Response(), ['mensaje' => 'Debes iniciar sesión.'], 401);
         }
@@ -26,20 +27,4 @@ final class Autenticacion
         }
         return $handler->handle($request->withAttribute('usuario', $usuario));
     }
-
-    private function leerToken(string $cabecera): ?string
-    {
-        if (strlen($cabecera) !== 71 || substr($cabecera, 0, 7) !== 'Bearer ') {
-            return null;
-        }
-
-        $token = substr($cabecera, 7);
-        for ($i = 0; $i < 64; $i++) {
-            if (strpos('0123456789abcdef', $token[$i]) === false) {
-                return null;
-            }
-        }
-        return $token;
-    }
 }
-

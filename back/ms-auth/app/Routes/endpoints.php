@@ -20,8 +20,13 @@ return function (App $app): void {
     $archivos = [
         '/' => ['index.html', 'text/html'],
         '/inicio' => ['inicio.html', 'text/html'],
-        '/css/estilos.css' => ['css/estilos.css', 'text/css'],
+        '/css/base.css' => ['css/base.css', 'text/css'],
+        '/css/login.css' => ['css/login.css', 'text/css'],
+        '/css/panel.css' => ['css/panel.css', 'text/css'],
         '/js/login.js' => ['js/login.js', 'application/javascript'],
+        '/js/panel-comun.js' => ['js/panel-comun.js', 'application/javascript'],
+        '/js/mesas.js' => ['js/mesas.js', 'application/javascript'],
+        '/js/reservas.js' => ['js/reservas.js', 'application/javascript'],
         '/js/inicio.js' => ['js/inicio.js', 'application/javascript'],
     ];
     foreach ($archivos as $ruta => [$archivo, $tipo]) {
