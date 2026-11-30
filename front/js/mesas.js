@@ -22,10 +22,18 @@ const siguienteEstado = {
     ocupada: "disponible"
 };
 
+function estadoVisibleMesa(mesa) {
+    if (mesa.estado === "disponible" && mesa.tiene_reserva_hoy) {
+        return "reservada";
+    }
+    return mesa.estado;
+}
+
 function indicarEstadoMesa(botonMesa, mesa) {
-    botonMesa.className = "centro-mesa estado-" + mesa.estado;
-    botonMesa.title = "Cambiar a " + siguienteEstado[mesa.estado];
-    botonMesa.setAttribute("aria-label", mesa.numero + ", " + mesa.estado + ". " + botonMesa.title);
+    const estado = estadoVisibleMesa(mesa);
+    botonMesa.className = "centro-mesa estado-" + estado;
+    botonMesa.title = "Cambiar a " + siguienteEstado[estadoVisibleMesa(mesa)];
+    botonMesa.setAttribute("aria-label", mesa.numero + ", " + nombresEstadoMesa[estado] + ". " + botonMesa.title);
 }
 
 function mostrarSalon() {
@@ -44,7 +52,7 @@ function mostrarSalon() {
                 const estadoSalon = document.getElementById("estado-salon");
                 estadoSalon.textContent = "";
                 try {
-                    const estado = siguienteEstado[mesa.estado];
+                    const estado = siguienteEstado[estadoVisibleMesa(mesa)];
                     const resultado = await pedir(apiReservas + "/mesas/" + mesa.id + "/estado", "PATCH", { estado });
                     mesa.estado = resultado.mesa.estado;
                     indicarEstadoMesa(centro, mesa);
@@ -69,13 +77,14 @@ function mostrarMesas() {
     listaMesas.replaceChildren();
     const capacidadMinima = modoMesas === "mesas" ? Number(filtroCapacidad.value) : 0;
     for (const mesa of mesas) {
-        if ((filtroMesa.value && filtroMesa.value !== mesa.estado) || mesa.capacidad < capacidadMinima) {
+        const estadoActual = estadoVisibleMesa(mesa);
+        if ((filtroMesa.value && filtroMesa.value !== estadoActual) || mesa.capacidad < capacidadMinima) {
             continue;
         }
         const elemento = tarjeta(listaMesas, mesa.numero);
         texto(elemento, "p", "Capacidad: " + mesa.capacidad + " personas");
-        const estado = texto(elemento, "span", nombresEstadoMesa[mesa.estado]);
-        estado.className = "estado-mesa estado-" + mesa.estado;
+        const estado = texto(elemento, "span", nombresEstadoMesa[estadoActual]);
+        estado.className = "estado-mesa estado-" + estadoActual;
         const acciones = texto(elemento, "div", "");
         acciones.className = "acciones";
         if (modoMesas === "mesas") {

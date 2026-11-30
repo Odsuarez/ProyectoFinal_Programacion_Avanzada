@@ -134,6 +134,7 @@ formReserva.onsubmit = async function (evento) {
         const resultado = await pedir(apiReservas + ruta, metodo, datos);
         nuevaReserva();
         mensajeReservas.textContent = resultado.mensaje;
+        await cargarMesas();
         await cargarReservas();
     } catch (error) {
         mensajeReservas.textContent = error.message;
@@ -171,6 +172,7 @@ async function cambiarReserva(reserva, estado) {
             nuevaReserva();
         }
         mensajeReservas.textContent = resultado.mensaje;
+        await cargarMesas();
         await cargarReservas();
     } catch (error) {
         mensajeReservas.textContent = error.message;

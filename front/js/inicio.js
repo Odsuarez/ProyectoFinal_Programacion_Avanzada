@@ -53,6 +53,16 @@ for (const acceso of document.querySelectorAll("[data-vista]")) {
         document.getElementById("vista-mesas").hidden = !esMesa;
         document.getElementById("vista-reservas").hidden = !esReserva;
 
+        const esProducto = vista === "productos" || vista.endsWith("-producto");
+        document.getElementById("vista-productos").hidden = !esProducto;
+        if (esProducto) {
+            abrirProductos(vista, acceso.textContent);
+        }
+
+        if (vista === "salon") {
+            cargarMesas();
+        }
+
         if (esMesa) {
             modoMesas = vista;
             document.getElementById("titulo-mesas").textContent = titulosPanel[vista];

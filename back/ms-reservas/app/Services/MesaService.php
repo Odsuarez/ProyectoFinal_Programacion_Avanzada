@@ -12,7 +12,13 @@ final class MesaService
 {
     public const ESTADOS = ['disponible', 'reservada', 'ocupada', 'fuera_servicio'];
 
-    public function listar(): Collection { return Mesa::orderBy('id')->get(); }
+    public function listar(): Collection
+    {
+        $hoy = date('Y-m-d');
+        return Mesa::withExists(['reservas as tiene_reserva_hoy' => function ($consulta) use ($hoy) {
+            $consulta->where('fecha', $hoy)->whereIn('estado', ReservaService::ACTIVAS);
+        }])->orderBy('id')->get();
+    }
 
     public function buscar(int $id): Mesa
     {

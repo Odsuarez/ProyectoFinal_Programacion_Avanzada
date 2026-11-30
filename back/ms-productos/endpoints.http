@@ -1,0 +1,57 @@
+@baseUrl = http://127.0.0.1:8002
+@authUrl = http://127.0.0.1:8000
+@token = PEGA_AQUI_EL_TOKEN_DEL_LOGIN
+@categoriaId = 2
+@productoId = ID_DEL_PRODUCTO_DE_PRUEBA
+
+### Obtener token
+POST {{authUrl}}/login
+Content-Type: application/json
+
+{
+  "identificador": "admin",
+  "contrasena": "admin123"
+}
+
+### Listar categorías
+GET {{baseUrl}}/categorias
+Authorization: Bearer {{token}}
+
+### Listar productos
+GET {{baseUrl}}/productos
+Authorization: Bearer {{token}}
+
+### Filtrar productos disponibles de una categoría
+GET {{baseUrl}}/productos?categoria_id={{categoriaId}}&disponible=true
+Authorization: Bearer {{token}}
+
+### Consultar producto
+GET {{baseUrl}}/productos/{{productoId}}
+Authorization: Bearer {{token}}
+
+### Crear producto de prueba
+POST {{baseUrl}}/productos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Té frío de prueba",
+  "descripcion": "Té con limón",
+  "precio": 6500,
+  "disponible": true,
+  "categoria_id": {{categoriaId}}
+}
+
+### Antes de editar o eliminar, pon en productoId el ID del producto de prueba creado
+PATCH {{baseUrl}}/productos/{{productoId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "precio": 7000,
+  "disponible": false
+}
+
+### Eliminar el producto de prueba
+DELETE {{baseUrl}}/productos/{{productoId}}
+Authorization: Bearer {{token}}

@@ -27,6 +27,7 @@ return function (App $app): void {
         '/js/panel-comun.js' => ['js/panel-comun.js', 'application/javascript'],
         '/js/mesas.js' => ['js/mesas.js', 'application/javascript'],
         '/js/reservas.js' => ['js/reservas.js', 'application/javascript'],
+        '/js/productos.js' => ['js/productos.js', 'application/javascript'],
         '/js/inicio.js' => ['js/inicio.js', 'application/javascript'],
     ];
     foreach ($archivos as $ruta => [$archivo, $tipo]) {
