@@ -54,7 +54,7 @@ async function abrirProductos(vista, titulo) {
         llenarCategorias(formProducto.elements.categoria_id, datos.categorias, "Selecciona una categoría");
         estadoProductos.textContent = "";
         formProducto.hidden = !crear;
-        filtrosProductos.hidden = crear;
+        filtrosProductos.hidden = vista !== "productos";
         if (!crear) {
             await cargarProductos();
         }
@@ -83,7 +83,7 @@ async function cargarProductos() {
     const parametros = new URLSearchParams();
     for (const nombre of ["categoria_id", "disponible"]) {
         const valor = filtrosProductos.elements[nombre].value;
-        if (valor !== "") {
+        if (modoProductos === "productos" && valor !== "") {
             parametros.set(nombre, valor);
         }
     }

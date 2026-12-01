@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Http\Comprobante;
 use App\Http\Entrada;
 use App\Http\Json;
 use App\Models\Categoria;
@@ -30,7 +31,16 @@ final class ProductoController
 
     public function buscar(ServerRequestInterface $request, ResponseInterface $response, array $args): ResponseInterface
     {
-        return Json::responder($response, ['producto' => $this->servicio->buscar(Entrada::id($args['id']))]);
+        $producto = $this->servicio->buscar(Entrada::id($args['id']));
+        $comprobante = null;
+        if ($producto->disponible) {
+            $comprobante = Comprobante::crear('producto', [
+                'id' => $producto->id,
+                'nombre' => $producto->nombre,
+                'precio' => $producto->precio,
+            ]);
+        }
+        return Json::responder($response, ['producto' => $producto, 'comprobante_pedido' => $comprobante]);
     }
 
     public function crear(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface

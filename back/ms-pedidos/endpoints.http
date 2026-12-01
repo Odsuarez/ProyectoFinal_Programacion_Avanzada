@@ -1,0 +1,56 @@
+@base = http://127.0.0.1:8003
+@token = PEGA_EL_TOKEN_DEL_LOGIN
+@mesaId = 1
+@productoId = 1
+@pedidoId = ID_DEL_PEDIDO_CREADO
+@mesa = PEGA_EL_COMPROBANTE_DE_MESA
+@producto = PEGA_EL_COMPROBANTE_DE_PRODUCTO
+
+### Obtener comprobante de la mesa (debe estar reservada u ocupada)
+GET http://127.0.0.1:8001/mesas/{{mesaId}}
+Authorization: Bearer {{token}}
+
+### Obtener comprobante del producto (debe estar disponible)
+GET http://127.0.0.1:8002/productos/{{productoId}}
+Authorization: Bearer {{token}}
+
+### Crear pedido antes de que venzan ambos comprobantes (2 minutos)
+POST {{base}}/pedidos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "mesa": "{{mesa}}",
+  "productos": [
+    { "producto_id": {{productoId}}, "cantidad": 2, "comprobante": "{{producto}}" }
+  ]
+}
+
+### Listar pedidos por estado
+GET {{base}}/pedidos?estado=pendiente
+Authorization: Bearer {{token}}
+
+### Consultar detalle
+GET {{base}}/pedidos/{{pedidoId}}
+Authorization: Bearer {{token}}
+
+### Sustituir la lista de productos
+# Para agregar uno nuevo, incluye su comprobante. Para quitar uno, omítelo.
+PUT {{base}}/pedidos/{{pedidoId}}/productos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "productos": [
+    { "producto_id": {{productoId}}, "cantidad": 3 }
+  ]
+}
+
+### Cambiar estado
+PATCH {{base}}/pedidos/{{pedidoId}}/estado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "estado": "en_preparacion"
+}

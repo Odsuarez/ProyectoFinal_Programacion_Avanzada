@@ -31,7 +31,7 @@ final class Token
         return $token;
     }
 
-    private static function firmar(string $datos): string
+    public static function firmar(string $datos): string
     {
         $archivo = __DIR__ . '/../Config/auth.local.php';
         if (!is_file($archivo)) {

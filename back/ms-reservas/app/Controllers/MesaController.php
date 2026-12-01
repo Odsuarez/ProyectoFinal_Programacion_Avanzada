@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Controllers;
+use App\Http\Comprobante;
 use App\Http\Entrada;
 use App\Http\Json;
 use App\Services\MesaService;
@@ -20,7 +21,12 @@ final class MesaController
 
     public function buscar(ServerRequestInterface $request, ResponseInterface $response, array $args): ResponseInterface
     {
-        return Json::responder($response, ['mesa' => $this->servicio->buscar(Entrada::id($args['id']))]);
+        $mesa = $this->servicio->buscar(Entrada::id($args['id']));
+        $comprobante = null;
+        if (in_array($mesa->estado, ['reservada', 'ocupada'], true)) {
+            $comprobante = Comprobante::crear('mesa', ['id' => $mesa->id]);
+        }
+        return Json::responder($response, ['mesa' => $mesa, 'comprobante_pedido' => $comprobante]);
     }
 
     public function crear(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
