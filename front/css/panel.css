@@ -186,3 +186,24 @@ button.centro-mesa:focus-visible {
 #confirmar-cancelacion::backdrop { background: #381d1670; }
 #confirmar-cancelacion form, #confirmar-cancelacion h3 { margin-top: 0; }
 #confirmar-cancelacion .acciones .boton-secundario { background: #ffe9ba; color: #752b18; }
+
+.fila-pedido {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.fila-pedido input { max-width: 100px; margin-bottom: 0; }
+#filtro-pedidos { max-width: 260px; }
+
+#detalle-pedido {
+    width: min(90%, 520px);
+    border: 1px solid #e4b772;
+    border-radius: 12px;
+    padding: 20px;
+    background: #fffaf0;
+}
+
+#detalle-pedido::backdrop { background: #381d1670; }

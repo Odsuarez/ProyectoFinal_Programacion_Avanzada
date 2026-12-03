@@ -59,6 +59,16 @@ for (const acceso of document.querySelectorAll("[data-vista]")) {
             abrirProductos(vista, acceso.textContent);
         }
 
+        const esPedido = vista === "pedidos" || vista.endsWith("-pedido");
+        document.getElementById("vista-pedidos").hidden = !esPedido;
+        if (esPedido) {
+            abrirPedidos(vista, acceso.textContent);
+        }
+
+        if (!esPedido) {
+            consultaPedidos++;
+        }
+
         if (vista === "salon") {
             cargarMesas();
         }

@@ -10,6 +10,7 @@
     <script src="/js/mesas.js" defer></script>
     <script src="/js/reservas.js" defer></script>
     <script src="/js/productos.js" defer></script>
+    <script src="/js/pedidos.js" defer></script>
     <script src="/js/inicio.js" defer></script>
 </head>
 <body class="pagina-panel">
@@ -45,6 +46,13 @@
                         <button type="button" data-vista="editar-producto">Editar producto</button>
                         <button type="button" data-vista="productos">Consultar productos</button>
                         <button type="button" data-vista="eliminar-producto">Eliminar producto</button>
+                    </details>
+                    <details>
+                        <summary>Pedidos</summary>
+                        <button type="button" data-vista="crear-pedido">Crear pedido</button>
+                        <button type="button" data-vista="editar-pedido">Editar productos del pedido</button>
+                        <button type="button" data-vista="pedidos">Consultar pedidos</button>
+                        <button type="button" data-vista="estado-pedido">Cambiar estado del pedido</button>
                     </details>
                 </nav>
                 <div class="contenido-panel">
@@ -165,6 +173,29 @@
                         </form>
                         <p id="estado-productos" class="descripcion" role="status"></p>
                         <div id="lista-productos" class="lista-mesas"></div>
+                    </section>
+                    <section id="vista-pedidos" aria-labelledby="titulo-pedidos" hidden>
+                        <h2 id="titulo-pedidos">Pedidos</h2>
+                        <p id="mensaje-pedidos" class="descripcion" role="status"></p>
+                        <form id="form-pedido" hidden>
+                            <h3 id="titulo-form-pedido">Nuevo pedido</h3>
+                            <label id="campo-mesa-pedido">Mesa<select name="mesa" required></select></label>
+                            <label>Producto<select name="producto"></select></label>
+                            <button type="button" id="agregar-producto-pedido" class="boton-secundario">Agregar producto</button>
+                            <div id="lineas-pedido"></div>
+                            <p id="resumen-pedido" role="status"></p>
+                            <div class="acciones">
+                                <button type="submit">Guardar pedido</button>
+                                <button type="button" id="salir-pedido" class="boton-secundario" hidden>Cancelar edición</button>
+                            </div>
+                        </form>
+                        <label id="filtro-pedidos">Estado actual<select id="filtro-estado-pedidos"></select></label>
+                        <div id="lista-pedidos" class="lista-mesas"></div>
+                        <dialog id="detalle-pedido" aria-labelledby="titulo-detalle-pedido">
+                            <h3 id="titulo-detalle-pedido">Detalle del pedido</h3>
+                            <div id="contenido-detalle-pedido"></div>
+                            <form method="dialog"><button type="submit">Cerrar</button></form>
+                        </dialog>
                     </section>
                 </div>
             </div>
