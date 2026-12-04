@@ -207,3 +207,37 @@ button.centro-mesa:focus-visible {
 }
 
 #detalle-pedido::backdrop { background: #381d1670; }
+
+.encabezado-mesa-pedido {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    margin-top: 14px;
+}
+
+.encabezado-mesa-pedido h1 { margin: 0; }
+.encabezado-mesa-pedido select { margin-bottom: 0; }
+.pedido-de-mesa { grid-column: 1 / -1; }
+.importe-pedido {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid #ebd3b3;
+}
+.importe-pedido strong { text-align: right; white-space: nowrap; }
+.finalizar-pedido { justify-content: flex-end; }
+.boton-finalizar, #form-finalizar-pedido button[type="submit"] { background: #c62522; }
+.boton-finalizar:hover, #form-finalizar-pedido button[type="submit"]:hover { background: #a41c1a; }
+
+#finalizar-pedido-dialogo {
+    width: min(calc(100% - 32px), 460px);
+    padding: 24px;
+    border: 1px solid #ebd3b3;
+    border-radius: 14px;
+    background: #fffaf0;
+    color: #381d16;
+}
+#finalizar-pedido-dialogo::backdrop { background: #381d1670; }
+#finalizar-pedido-dialogo form { margin: 0; }

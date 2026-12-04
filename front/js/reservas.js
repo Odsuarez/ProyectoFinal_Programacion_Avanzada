@@ -36,6 +36,10 @@ function nuevaReserva() {
     reservaEnEdicion = null;
     formReserva.reset();
     formReserva.hidden = modoReservas !== "crear-reserva";
+    if (modoReservas === "editar-reserva") {
+        listaReservas.hidden = false;
+        estadoReservas.hidden = false;
+    }
     mostrarDatosCliente(true);
     opcionesDeMesa(mesas);
     mensajeDisponibilidad.textContent = "";
@@ -45,6 +49,8 @@ function nuevaReserva() {
 
 function editarReserva(reserva) {
     reservaEnEdicion = reserva;
+    listaReservas.hidden = true;
+    estadoReservas.hidden = true;
     formReserva.hidden = false;
     const campos = formReserva.elements;
     mostrarDatosCliente(false);
@@ -181,7 +187,7 @@ async function cambiarReserva(reserva, estado) {
 
 async function cargarReservas() {
     const consulta = new URLSearchParams();
-    const camposBusqueda = modoReservas === "reservas" ? ["fecha", "cliente", "estado"] : ["cliente"];
+    const camposBusqueda = modoReservas === "reservas" ? ["fecha", "cliente", "estado"] : (modoReservas === "cancelar-reserva" ? ["cliente"] : []);
     for (const nombre of camposBusqueda) {
         const valor = filtros.elements[nombre].value.trim();
         if (valor) {
@@ -192,8 +198,11 @@ async function cargarReservas() {
     try {
         const datos = await pedir(apiReservas + "/reservas?" + consulta.toString());
         listaReservas.replaceChildren();
-        estadoReservas.textContent = datos.reservas.length ? "" : "No hay reservas para mostrar.";
-        for (const reserva of datos.reservas) {
+        const reservas = modoReservas === "editar-reserva"
+            ? datos.reservas.filter(reserva => ["pendiente", "confirmada"].includes(reserva.estado))
+            : datos.reservas;
+        estadoReservas.textContent = reservas.length ? "" : "No hay reservas para mostrar.";
+        for (const reserva of reservas) {
             const elemento = tarjeta(listaReservas, reserva.nombre_cliente);
             texto(elemento, "p", reserva.fecha + " · " + reserva.hora);
             texto(elemento, "p", "Mesa: " + (reserva.mesa ? reserva.mesa.numero : reserva.mesa_id)

@@ -17,6 +17,117 @@ let pedidoEnEdicion = null;
 let menuPedido = [];
 let lineasPedido = [];
 let consultaPedidos = 0;
+let mesaPedido = null;
+const selectorMesaPedido = document.getElementById("selector-estado-mesa-pedido");
+const dialogoFinalizar = document.getElementById("finalizar-pedido-dialogo");
+let pedidoPorFinalizar = null;
+
+function pedidoActivo(pedido) {
+    return !["pagado", "cancelado"].includes(pedido.estado);
+}
+
+async function mesaTienePedidosActivos(id) {
+    const datos = await pedir(apiPedidos + "/pedidos");
+    return datos.pedidos.some(function (pedido) {
+        return String(pedido.mesa_id) === String(id) && pedidoActivo(pedido);
+    });
+}
+
+async function validarMesaDisponible(id, estado) {
+    if (estado === "disponible" && await mesaTienePedidosActivos(id)) {
+        throw new Error("Finaliza los pedidos activos antes de poner la mesa disponible.");
+    }
+}
+
+async function liberarMesa(mesa) {
+    if (await mesaTienePedidosActivos(mesa.id) || mesa.estado === "fuera_servicio") {
+        return;
+    }
+
+    const datos = await pedir(apiReservas + "/mesas/" + mesa.id + "/estado", "PATCH", {
+        estado: "disponible"
+    });
+    mesa.estado = datos.mesa.estado;
+    if (mesaPedido === mesa) {
+        mostrarEstadoMesaPedido();
+    }
+    mostrarSalon();
+    mostrarMesas();
+}
+
+function limpiarMesaPedido() {
+    mesaPedido = null;
+    document.getElementById("detalle-mesa-pedido").hidden = true;
+    document.getElementById("titulo-pedidos").hidden = false;
+
+}
+
+function mostrarEstadoMesaPedido() {
+    const estado = estadoVisibleMesa(mesaPedido);
+    document.getElementById("estado-mesa-pedido").textContent = "Estado actual: "
+        + (estado === "disponible" ? "Disponible" : nombresEstadoMesa[estado]);
+    selectorMesaPedido.value = mesaPedido.estado;
+    document.getElementById("nuevo-pedido-mesa").disabled = !["reservada", "ocupada"].includes(mesaPedido.estado);
+}
+
+async function abrirMesaPedido(mesa) {
+    modoPedidos = "mesa";
+    mesaPedido = mesa;
+    cerrarEditorPedido();
+    for (const nombre of ["salon", "mesas", "reservas", "productos"]) {
+        document.getElementById("vista-" + nombre).hidden = true;
+    }
+    document.getElementById("vista-pedidos").hidden = false;
+    document.getElementById("titulo-pedidos").hidden = true;
+    document.getElementById("detalle-mesa-pedido").hidden = false;
+    document.getElementById("titulo-mesa-pedido").textContent = mesa.numero;
+    document.getElementById("filtro-pedidos").hidden = true;
+    listaPedidos.hidden = false;
+    mensajePedidos.textContent = "";
+    mostrarEstadoMesaPedido();
+    await cargarPedidos();
+}
+
+selectorMesaPedido.onchange = async function () {
+    const mesa = mesaPedido;
+    this.disabled = true;
+    try {
+        const estado = this.value;
+        await validarMesaDisponible(mesa.id, estado);
+        const datos = await pedir(apiReservas + "/mesas/" + mesa.id + "/estado", "PATCH", { estado });
+        mesa.estado = datos.mesa.estado;
+        if (mesaPedido === mesa) {
+            mostrarEstadoMesaPedido();
+            mensajePedidos.textContent = datos.mensaje;
+        }
+    } catch (error) {
+        if (mesaPedido === mesa) {
+            mostrarEstadoMesaPedido();
+            mensajePedidos.textContent = error.message;
+        }
+    } finally {
+        this.disabled = false;
+    }
+};
+
+document.getElementById("nuevo-pedido-mesa").onclick = async function () {
+    const consulta = ++consultaPedidos;
+    this.disabled = true;
+    listaPedidos.hidden = true;
+    document.getElementById("titulo-pedidos").hidden = false;
+    document.getElementById("titulo-pedidos").textContent = "Crear pedido";
+    try {
+        await prepararEditorPedido(null, consulta);
+    } catch (error) {
+        if (consulta === consultaPedidos) {
+            mensajePedidos.textContent = error.message;
+        }
+    } finally {
+        if (consulta === consultaPedidos && mesaPedido) {
+            mostrarEstadoMesaPedido();
+        }
+    }
+};
 
 function opcionesEstadoPedido(campo, etiqueta) {
     if (etiqueta) {
@@ -32,6 +143,7 @@ function cerrarEditorPedido() {
     lineasPedido = [];
     formPedido.reset();
     formPedido.hidden = true;
+    listaPedidos.hidden = modoPedidos === "crear-pedido";
 }
 
 function resumenPedido() {
@@ -41,8 +153,9 @@ function resumenPedido() {
         cantidad += linea.cantidad;
         centavos += Math.round(Number(linea.precio) * 100) * linea.cantidad;
     }
-    document.getElementById("resumen-pedido").textContent = cantidad + " productos · Total estimado: "
-        + precioColombiano.format(centavos / 100);
+    const precio = precioColombiano.format(centavos / 100);
+    document.getElementById("resumen-pedido").textContent = cantidad + " productos · Subtotal: "
+        + precio + " · Total: " + precio;
 }
 
 function mostrarLineasPedido() {
@@ -77,6 +190,7 @@ async function prepararEditorPedido(pedido, consulta) {
     }
 
     pedidoEnEdicion = pedido;
+    listaPedidos.hidden = true;
     menuPedido = datos.productos;
     const productos = formPedido.elements.producto;
     productos.replaceChildren();
@@ -96,22 +210,23 @@ async function prepararEditorPedido(pedido, consulta) {
     }
 
     const campoMesa = document.getElementById("campo-mesa-pedido");
-    campoMesa.hidden = Boolean(pedido);
-    formPedido.elements.mesa.disabled = Boolean(pedido);
-    document.getElementById("salir-pedido").hidden = !pedido;
-    document.getElementById("titulo-form-pedido").textContent = pedido ? "Editar pedido #" + pedido.id : "Nuevo pedido";
+    campoMesa.hidden = Boolean(pedido || mesaPedido);
+    formPedido.elements.mesa.disabled = campoMesa.hidden;
+    document.getElementById("salir-pedido").hidden = !pedido && !mesaPedido;
+    document.getElementById("titulo-form-pedido").textContent = pedido ? "Editar pedido" : (mesaPedido ? "Pedido para " + mesaPedido.numero : "Nuevo pedido");
     mostrarLineasPedido();
     formPedido.hidden = false;
 }
 
 async function abrirPedidos(vista, titulo) {
     const consulta = ++consultaPedidos;
+    limpiarMesaPedido();
     modoPedidos = vista;
     cerrarEditorPedido();
     document.getElementById("titulo-pedidos").textContent = titulo;
     mensajePedidos.textContent = "";
     const crear = vista === "crear-pedido";
-    document.getElementById("filtro-pedidos").hidden = crear;
+    document.getElementById("filtro-pedidos").hidden = vista !== "pedidos";
     listaPedidos.hidden = crear;
     listaPedidos.replaceChildren();
     if (!crear) {
@@ -157,7 +272,8 @@ async function mostrarDetallePedido(id, editar) {
         }
         const contenido = document.getElementById("contenido-detalle-pedido");
         contenido.replaceChildren();
-        document.getElementById("titulo-detalle-pedido").textContent = "Pedido #" + pedido.id;
+        document.getElementById("titulo-detalle-pedido").textContent = modoPedidos === "pedidos"
+            ? "Pedido #" + pedido.id : "Detalle del pedido";
         texto(contenido, "p", "Mesa " + pedido.mesa_id + " · " + estadosPedido[pedido.estado]);
         const lista = texto(contenido, "ul", "");
         for (const detalle of pedido.detalles) {
@@ -174,27 +290,45 @@ async function mostrarDetallePedido(id, editar) {
 async function cargarPedidos() {
     const consulta = ++consultaPedidos;
     listaPedidos.replaceChildren();
-    const estado = filtroPedidos.value;
+    const estado = modoPedidos === "pedidos" ? filtroPedidos.value : "";
     try {
         const datos = await pedir(apiPedidos + "/pedidos" + (estado ? "?estado=" + encodeURIComponent(estado) : ""));
         if (consulta !== consultaPedidos) {
             return;
         }
-        if (!datos.pedidos.length) {
+        const pedidos = mesaPedido ? datos.pedidos.filter(function (pedido) {
+            return String(pedido.mesa_id) === String(mesaPedido.id) && pedidoActivo(pedido);
+        }) : datos.pedidos;
+        if (mesaPedido) {
+            const detalles = await Promise.all(pedidos.map(function (pedido) {
+                return pedir(apiPedidos + "/pedidos/" + pedido.id);
+            }));
+            if (consulta !== consultaPedidos) {
+                return;
+            }
+            for (const resultado of detalles) {
+                mostrarPedidoDeMesa(resultado.pedido);
+            }
+            if (!detalles.length) {
+                texto(listaPedidos, "p", "Esta mesa no tiene pedidos abiertos.");
+            }
+            return;
+        }
+        if (!pedidos.length) {
             texto(listaPedidos, "p", "No hay pedidos para mostrar.");
         }
-        for (const pedido of datos.pedidos) {
-            const ficha = tarjeta(listaPedidos, "Pedido #" + pedido.id);
+        for (const pedido of pedidos) {
+            const ficha = tarjeta(listaPedidos, modoPedidos === "pedidos" ? "Pedido #" + pedido.id : "Pedido");
             texto(ficha, "p", "Mesa " + pedido.mesa_id + " · " + pedido.fecha + " · " + pedido.hora);
             texto(ficha, "p", estadosPedido[pedido.estado]);
             texto(ficha, "p", (pedido.cantidad_total_productos ?? 0) + " productos · " + precioColombiano.format(pedido.total));
             const acciones = texto(ficha, "div", "");
             acciones.className = "acciones";
             boton(acciones, "Ver detalle", function () { return mostrarDetallePedido(pedido.id, false); });
-            if (modoPedidos === "editar-pedido" && ["pendiente", "en_preparacion"].includes(pedido.estado)) {
+            if ((modoPedidos === "editar-pedido" || mesaPedido) && ["pendiente", "en_preparacion"].includes(pedido.estado)) {
                 boton(acciones, "Editar productos", function () { return mostrarDetallePedido(pedido.id, true); });
             }
-            if (modoPedidos === "estado-pedido" && !["pagado", "cancelado"].includes(pedido.estado)) {
+            if (modoPedidos === "estado-pedido" && pedidoActivo(pedido)) {
                 const etiqueta = texto(ficha, "label", "Nuevo estado");
                 const opciones = texto(etiqueta, "select", "");
                 opcionesEstadoPedido(opciones);
@@ -209,11 +343,81 @@ async function cargarPedidos() {
     }
 }
 
+function filaImporte(contenedor, concepto, importe) {
+    const fila = texto(contenedor, "div", "");
+    fila.className = "importe-pedido";
+    texto(fila, "span", concepto);
+    texto(fila, "strong", precioColombiano.format(importe));
+}
+
+function mostrarPedidoDeMesa(pedido) {
+    const ficha = tarjeta(listaPedidos, "Pedido activo");
+    ficha.classList.add("pedido-de-mesa");
+    texto(ficha, "p", estadosPedido[pedido.estado]);
+    if (["pendiente", "en_preparacion"].includes(pedido.estado)) {
+        boton(ficha, "Editar pedido", function () { return mostrarDetallePedido(pedido.id, true); });
+    }
+
+    for (const detalle of pedido.detalles) {
+        filaImporte(ficha, detalle.cantidad + " × " + detalle.nombre_producto, detalle.subtotal);
+    }
+
+    const pie = texto(ficha, "div", "");
+    pie.className = "acciones finalizar-pedido";
+    const finalizar = boton(pie, "Finalizar", function () {
+        pedidoPorFinalizar = pedido;
+        const totales = document.getElementById("totales-finalizar-pedido");
+        totales.replaceChildren();
+        texto(totales, "h4", "Subtotal");
+        for (const detalle of pedido.detalles) {
+            const concepto = detalle.cantidad + " × " + detalle.nombre_producto
+                + " (" + precioColombiano.format(detalle.precio_unitario) + " c/u)";
+            filaImporte(totales, concepto, detalle.subtotal);
+        }
+        filaImporte(totales, "Total", pedido.total);
+        document.getElementById("error-finalizar-pedido").textContent = "";
+        dialogoFinalizar.showModal();
+    });
+    finalizar.className = "boton-finalizar";
+}
+
+document.getElementById("cerrar-finalizar-pedido").onclick = function () {
+    dialogoFinalizar.close();
+};
+
+document.getElementById("form-finalizar-pedido").onsubmit = async function (evento) {
+    evento.preventDefault();
+    const confirmar = evento.submitter;
+    const volver = document.getElementById("cerrar-finalizar-pedido");
+    const errorDialogo = document.getElementById("error-finalizar-pedido");
+    const mesa = mesaPedido;
+    confirmar.disabled = true;
+    volver.disabled = true;
+    errorDialogo.textContent = "";
+    try {
+        await pedir(apiPedidos + "/pedidos/" + pedidoPorFinalizar.id + "/estado", "PATCH", { estado: "pagado" });
+        dialogoFinalizar.close();
+        cerrarEditorPedido();
+        mensajePedidos.textContent = "Pedido finalizado.";
+        try {
+            await liberarMesa(mesa);
+        } catch (error) {
+            mensajePedidos.textContent = "El pedido se finalizó, pero no se pudo actualizar la mesa. " + error.message;
+        }
+        await cargarPedidos();
+    } catch (error) {
+        errorDialogo.textContent = error.message;
+    } finally {
+        confirmar.disabled = false;
+        volver.disabled = false;
+    }
+};
+
 async function cambiarEstadoPedido(id, estado) {
     try {
         const respuesta = await pedir(apiPedidos + "/pedidos/" + id + "/estado", "PATCH", { estado });
         mensajePedidos.textContent = respuesta.mensaje;
-        if (modoPedidos === "estado-pedido") {
+        if (modoPedidos === "estado-pedido" || mesaPedido) {
             await cargarPedidos();
         }
     } catch (error) {
@@ -252,11 +456,12 @@ formPedido.onsubmit = async function (evento) {
         return;
     }
 
-    const guardar = evento.submitter;
     const id = pedidoEnEdicion ? pedidoEnEdicion.id : null;
-    const mesaId = formPedido.elements.mesa.value;
+    const mesaId = mesaPedido ? mesaPedido.id : formPedido.elements.mesa.value;
     const consulta = consultaPedidos;
-    guardar.disabled = true;
+    for (const botonGuardar of formPedido.querySelectorAll('button[type="submit"]')) {
+        botonGuardar.disabled = true;
+    }
     try {
         const productos = await Promise.all(lineasPedido.map(async function (linea) {
             const item = { producto_id: linea.id, cantidad: linea.cantidad };
@@ -281,9 +486,12 @@ formPedido.onsubmit = async function (evento) {
         const ruta = id === null ? "/pedidos" : "/pedidos/" + id + "/productos";
         const resultado = await pedir(apiPedidos + ruta, id === null ? "POST" : "PUT", cuerpo);
         if (consulta === consultaPedidos) {
-            mensajePedidos.textContent = resultado.mensaje + " Pedido #" + resultado.pedido.id
-                + " · " + precioColombiano.format(resultado.pedido.total);
-            if (id === null) {
+            if (id === null && mesaPedido) {
+                document.querySelector('.marca[data-vista="salon"]').click();
+                return;
+            }
+            mensajePedidos.textContent = resultado.mensaje + " · " + precioColombiano.format(resultado.pedido.total);
+            if (id === null && !mesaPedido) {
                 formPedido.reset();
                 lineasPedido = [];
                 mostrarLineasPedido();
@@ -297,7 +505,9 @@ formPedido.onsubmit = async function (evento) {
             mensajePedidos.textContent = error.message;
         }
     } finally {
-        guardar.disabled = false;
+        for (const botonGuardar of formPedido.querySelectorAll('button[type="submit"]')) {
+            botonGuardar.disabled = false;
+        }
     }
 };
 
@@ -306,4 +516,10 @@ filtroPedidos.onchange = function () {
     cerrarEditorPedido();
     cargarPedidos();
 };
-document.getElementById("salir-pedido").onclick = cerrarEditorPedido;
+document.getElementById("salir-pedido").onclick = function () {
+    if (mesaPedido) {
+        abrirMesaPedido(mesaPedido);
+    } else {
+        cerrarEditorPedido();
+    }
+};

@@ -28,6 +28,7 @@ function llenarCategorias(campo, categorias, etiqueta) {
 function limpiarProducto() {
     productoEnEdicion = null;
     formProducto.reset();
+    listaProductos.hidden = modoProductos === "crear-producto";
     formProducto.hidden = modoProductos !== "crear-producto";
     salirProducto.hidden = true;
 }
@@ -68,6 +69,7 @@ async function abrirProductos(vista, titulo) {
 function editarProducto(producto) {
     const campos = formProducto.elements;
     productoEnEdicion = producto.id;
+    listaProductos.hidden = true;
     campos.nombre.value = producto.nombre;
     campos.categoria_id.value = producto.categoria_id;
     campos.precio.value = producto.precio;
@@ -149,6 +151,11 @@ formProducto.onsubmit = async function (evento) {
     if (!datos.nombre) {
         mensajeProductos.textContent = "Escribe el nombre del producto.";
         campos.nombre.focus();
+        return;
+    }
+    if (datos.precio < 50) {
+        mensajeProductos.textContent = "El precio debe ser de al menos 50 pesos.";
+        campos.precio.focus();
         return;
     }
     const guardar = evento.submitter;

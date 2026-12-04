@@ -67,6 +67,7 @@ for (const acceso of document.querySelectorAll("[data-vista]")) {
 
         if (!esPedido) {
             consultaPedidos++;
+            limpiarMesaPedido();
         }
 
         if (vista === "salon") {
@@ -76,8 +77,11 @@ for (const acceso of document.querySelectorAll("[data-vista]")) {
         if (esMesa) {
             modoMesas = vista;
             document.getElementById("titulo-mesas").textContent = titulosPanel[vista];
-            document.querySelector(".filtros-mesas").hidden = vista === "crear-mesa";
+            document.querySelector(".filtros-mesas").hidden = vista === "crear-mesa" || vista === "editar-mesa";
             document.getElementById("filtro-personas").hidden = vista !== "mesas";
+            if (vista === "editar-mesa") {
+                filtroMesa.value = "";
+            }
             listaMesas.hidden = vista === "crear-mesa";
             document.getElementById("actualizar-mesas").hidden = vista === "crear-mesa";
             mensajeMesas.textContent = "";
@@ -87,7 +91,7 @@ for (const acceso of document.querySelectorAll("[data-vista]")) {
         if (esReserva) {
             modoReservas = vista;
             document.getElementById("titulo-reservas").textContent = titulosPanel[vista];
-            filtros.hidden = vista === "crear-reserva";
+            filtros.hidden = vista === "crear-reserva" || vista === "editar-reserva";
             document.getElementById("filtro-fecha-reserva").hidden = vista !== "reservas";
             document.getElementById("filtro-estado-reserva").hidden = vista !== "reservas";
             listaReservas.hidden = vista === "crear-reserva";

@@ -16,24 +16,11 @@ let mesas = [];
 let mesaEnEdicion = null;
 let modoMesas = "mesas";
 
-const siguienteEstado = {
-    disponible: "reservada",
-    reservada: "ocupada",
-    ocupada: "disponible"
-};
-
 function estadoVisibleMesa(mesa) {
     if (mesa.estado === "disponible" && mesa.tiene_reserva_hoy) {
         return "reservada";
     }
     return mesa.estado;
-}
-
-function indicarEstadoMesa(botonMesa, mesa) {
-    const estado = estadoVisibleMesa(mesa);
-    botonMesa.className = "centro-mesa estado-" + estado;
-    botonMesa.title = "Cambiar a " + siguienteEstado[estadoVisibleMesa(mesa)];
-    botonMesa.setAttribute("aria-label", mesa.numero + ", " + nombresEstadoMesa[estado] + ". " + botonMesa.title);
 }
 
 function mostrarSalon() {
@@ -42,27 +29,11 @@ function mostrarSalon() {
     for (const mesa of mesas) {
         const figura = texto(plano, "div", "");
         figura.className = "figura-mesa";
-        if (mesa.estado === "fuera_servicio") {
-            const centro = texto(figura, "span", mesa.numero);
-            centro.className = "centro-mesa estado-fuera_servicio";
-            centro.title = "Fuera de servicio";
-            centro.setAttribute("aria-label", mesa.numero + ", fuera de servicio");
-        } else {
-            const centro = boton(figura, mesa.numero, async function () {
-                const estadoSalon = document.getElementById("estado-salon");
-                estadoSalon.textContent = "";
-                try {
-                    const estado = siguienteEstado[estadoVisibleMesa(mesa)];
-                    const resultado = await pedir(apiReservas + "/mesas/" + mesa.id + "/estado", "PATCH", { estado });
-                    mesa.estado = resultado.mesa.estado;
-                    indicarEstadoMesa(centro, mesa);
-                    mostrarMesas();
-                } catch (error) {
-                    estadoSalon.textContent = error.message;
-                }
-            });
-            indicarEstadoMesa(centro, mesa);
-        }
+        const centro = boton(figura, mesa.numero, function () { return abrirMesaPedido(mesa); });
+        const estado = estadoVisibleMesa(mesa);
+        centro.className = "centro-mesa estado-" + estado;
+        centro.title = "Ver " + mesa.numero;
+        centro.setAttribute("aria-label", mesa.numero + ", " + nombresEstadoMesa[estado] + ". Ver detalle.");
         for (let silla = 0; silla < Math.min(mesa.capacidad, 12); silla++) {
             const punto = texto(figura, "span", "");
             punto.className = "silla";
@@ -93,6 +64,9 @@ function mostrarMesas() {
         const cambioEstado = modoMesas === "estado-mesa";
         boton(acciones, cambioEstado ? "Cambiar estado" : "Editar mesa", function () {
             formMesa.hidden = false;
+            listaMesas.hidden = true;
+            document.querySelector(".filtros-mesas").hidden = true;
+            document.getElementById("actualizar-mesas").hidden = true;
             document.getElementById("campo-capacidad").hidden = cambioEstado;
             formMesa.elements.capacidad.disabled = cambioEstado;
             mesaEnEdicion = mesa.id;
@@ -131,6 +105,9 @@ function nuevaMesa() {
     mesaEnEdicion = null;
     formMesa.reset();
     formMesa.hidden = modoMesas !== "crear-mesa";
+    listaMesas.hidden = modoMesas === "crear-mesa";
+    document.querySelector(".filtros-mesas").hidden = ["crear-mesa", "editar-mesa"].includes(modoMesas);
+    document.getElementById("actualizar-mesas").hidden = modoMesas === "crear-mesa";
     document.getElementById("campo-capacidad").hidden = false;
     formMesa.elements.capacidad.disabled = false;
     campoNumero.hidden = false;
@@ -143,14 +120,15 @@ formMesa.onsubmit = async function (evento) {
     evento.preventDefault();
     const guardar = evento.submitter;
     guardar.disabled = true;
+    const id = mesaEnEdicion;
     const campos = formMesa.elements;
     const datos = { capacidad: Number(campos.capacidad.value), estado: campos.estado.value };
     let ruta = "/mesas";
     let metodo = "POST";
-    if (mesaEnEdicion === null) {
+    if (id === null) {
         datos.numero = campos.numero.value.trim();
     } else {
-        ruta += "/" + mesaEnEdicion;
+        ruta += "/" + id;
         metodo = "PATCH";
         if (modoMesas === "estado-mesa") {
             ruta += "/estado";
@@ -158,6 +136,9 @@ formMesa.onsubmit = async function (evento) {
         }
     }
     try {
+        if (id !== null) {
+            await validarMesaDisponible(id, datos.estado);
+        }
         const resultado = await pedir(apiReservas + ruta, metodo, datos);
         nuevaMesa();
         mensajeMesas.textContent = resultado.mensaje;
