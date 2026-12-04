@@ -25,7 +25,7 @@ final class Token
         }
 
         $datos = $usuario . '.' . $vence . '.' . $numeroAleatorio;
-        if (!hash_equals(self::firmar($datos), $firma)) {
+        if (!hash_equals(self::firmar('acceso:' . $datos), $firma)) {
             return null;
         }
         return $token;

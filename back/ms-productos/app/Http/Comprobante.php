@@ -8,7 +8,7 @@ final class Comprobante
 {
     public static function crear(string $tipo, array $datos): string
     {
-        $datos['vence'] = time() + 120;
+        $datos['vence'] = time() + ($tipo === 'mesa' ? 15 : 120);
         $contenido = base64_encode(json_encode($datos, JSON_THROW_ON_ERROR));
         return $contenido . '.' . Token::firmar('pedido:' . $tipo . ':' . $contenido);
     }

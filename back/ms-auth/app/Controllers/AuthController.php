@@ -55,9 +55,11 @@ final class AuthController
 
     public function sesion(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
     {
+        $usuario = $request->getAttribute('usuario');
         return Json::responder($response, [
-            'usuario' => $this->datosUsuario($request->getAttribute('usuario')),
-        ]);
+            'usuario' => $this->datosUsuario($usuario),
+            'token_acceso' => Token::acceso((string) $usuario->id),
+        ])->withHeader('Cache-Control', 'no-store');
     }
 
     public function logout(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface

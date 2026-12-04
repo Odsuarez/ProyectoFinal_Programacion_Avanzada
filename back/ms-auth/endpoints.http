@@ -10,7 +10,7 @@ Content-Type: application/json
     "contrasena": "admin123"
 }
 
-### Consultar sesión
+### Consultar sesión y emitir token_acceso para las otras APIs (30 segundos)
 GET {{baseUrl}}/sesion
 Authorization: Bearer {{token}}
 

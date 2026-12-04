@@ -6,10 +6,20 @@ final class Token
 {
     public static function crear(string $usuario): string
     {
-        $vence = time() + 1800;
+        return self::emitir($usuario, 'sesion:', 1800);
+    }
+
+    public static function acceso(string $usuario): string
+    {
+        return self::emitir($usuario, 'acceso:', 30);
+    }
+
+    private static function emitir(string $usuario, string $tipo, int $duracion): string
+    {
+        $vence = time() + $duracion;
         $numeroAleatorio = bin2hex(random_bytes(16));
         $datos = $usuario . '.' . $vence . '.' . $numeroAleatorio;
-        return $datos . '.' . self::firmar($datos);
+        return $datos . '.' . self::firmar($tipo . $datos);
     }
 
     public static function leer(string $cabecera): ?string
@@ -33,7 +43,7 @@ final class Token
         }
 
         $datos = $usuario . '.' . $vence . '.' . $numeroAleatorio;
-        if (!hash_equals(self::firmar($datos), $firma)) {
+        if (!hash_equals(self::firmar('sesion:' . $datos), $firma)) {
             return null;
         }
         return $token;

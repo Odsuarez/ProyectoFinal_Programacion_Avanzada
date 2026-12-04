@@ -1,13 +1,14 @@
 @baseUrl = http://127.0.0.1:8001
 @authUrl = http://127.0.0.1:8000
-@token = REEMPLAZAR_CON_TOKEN_ORIGINAL_DEL_LOGIN
+@token = PEGA_TOKEN_ACCESO_DE_SESION
+@tokenSesion = PEGA_TOKEN_DEL_LOGIN
 @mesaId = 1
 @reservaId = 1
 @fecha = 2026-12-20
 
 # Cambia fecha por una fecha futura y los IDs por los que existan.
 # Ejecutar con REST Client de VS Code o reproducir en Postman.
-# No pegar la huella guardada en MySQL: se usa el token que responde /login.
+# Usa token_acceso de /sesion para Reservas; el token de /login sirve en Auth.
 # Este archivo describe el contrato de la API; NO ejecuta todo automáticamente.
 #
 # Configuracion:
@@ -38,7 +39,7 @@
 # - Ambos roles activos pueden operar: el Word no define permisos distintos.
 # - CORS permite los origenes http://127.0.0.1:8000 y http://localhost:8000.
 
-### Obtener token (ms-auth debe estar encendido). Copiar token de la respuesta arriba.
+### Obtener token (ms-auth debe estar encendido). Copiar token en tokenSesion.
 POST {{authUrl}}/login
 Content-Type: application/json
 
@@ -46,6 +47,10 @@ Content-Type: application/json
   "identificador": "empleado",
   "contrasena": "empleado123"
 }
+
+### Obtener token_acceso (30 segundos). Repetir antes de cada prueba si venció.
+GET http://127.0.0.1:8000/sesion
+Authorization: Bearer {{tokenSesion}}
 
 ### Listar mesas
 GET {{baseUrl}}/mesas
@@ -144,5 +149,5 @@ Authorization: Bearer {{token}}
 
 ### Cerrar sesion en ms-auth. En ms-reservas el token se rechaza al vencer.
 POST {{authUrl}}/logout
-Authorization: Bearer {{token}}
+Authorization: Bearer {{tokenSesion}}
 

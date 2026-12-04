@@ -1,10 +1,15 @@
 @base = http://127.0.0.1:8003
-@token = PEGA_EL_TOKEN_DEL_LOGIN
+@token = PEGA_TOKEN_ACCESO_DE_SESION
+@tokenSesion = PEGA_TOKEN_DEL_LOGIN
 @mesaId = 1
 @productoId = 1
 @pedidoId = ID_DEL_PEDIDO_CREADO
 @mesa = PEGA_EL_COMPROBANTE_DE_MESA
 @producto = PEGA_EL_COMPROBANTE_DE_PRODUCTO
+
+### Obtener token_acceso (30 segundos). Repetir antes de cada prueba si venció.
+GET http://127.0.0.1:8000/sesion
+Authorization: Bearer {{tokenSesion}}
 
 ### Obtener comprobante de la mesa (debe estar reservada u ocupada)
 GET http://127.0.0.1:8001/mesas/{{mesaId}}
@@ -14,7 +19,7 @@ Authorization: Bearer {{token}}
 GET http://127.0.0.1:8002/productos/{{productoId}}
 Authorization: Bearer {{token}}
 
-### Crear pedido antes de que venzan ambos comprobantes (2 minutos)
+### Crear pedido con comprobante vigente de mesa (15 segundos) y producto (120 segundos)
 POST {{base}}/pedidos
 Authorization: Bearer {{token}}
 Content-Type: application/json

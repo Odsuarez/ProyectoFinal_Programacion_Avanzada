@@ -11,9 +11,15 @@ function volverAlLogin() {
 }
 
 async function pedir(url, metodo = "GET", datos) {
+    let credencial = token;
+    if (new URL(url, window.location.href).origin !== window.location.origin) {
+        const sesion = await pedir("/sesion");
+        credencial = sesion.token_acceso;
+    }
     const opciones = {
         method: metodo,
-        headers: { Authorization: "Bearer " + token }
+        cache: "no-store",
+        headers: { Authorization: "Bearer " + credencial }
     };
     if (datos !== undefined) {
         opciones.headers["Content-Type"] = "application/json";

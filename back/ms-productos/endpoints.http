@@ -1,6 +1,7 @@
 @baseUrl = http://127.0.0.1:8002
 @authUrl = http://127.0.0.1:8000
-@token = PEGA_AQUI_EL_TOKEN_DEL_LOGIN
+@token = PEGA_TOKEN_ACCESO_DE_SESION
+@tokenSesion = PEGA_TOKEN_DEL_LOGIN
 @categoriaId = 2
 @productoId = ID_DEL_PRODUCTO_DE_PRUEBA
 
@@ -12,6 +13,10 @@ Content-Type: application/json
   "identificador": "admin",
   "contrasena": "admin123"
 }
+
+### Obtener token_acceso (30 segundos). Repetir antes de cada prueba si venció.
+GET http://127.0.0.1:8000/sesion
+Authorization: Bearer {{tokenSesion}}
 
 ### Listar categorías
 GET {{baseUrl}}/categorias
